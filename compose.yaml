@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: notes
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?copy .env.example to .env first}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notes -d notes"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    ports: ["8081:8080"]
+    environment:
+      DB_HOST: db
+      DB_NAME: notes
+      DB_USER: notes
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_SSLMODE: disable
+      CORS_ORIGIN: http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: nginx:alpine
+    ports: ["3000:80"]
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+
+volumes:
+  dbdata:

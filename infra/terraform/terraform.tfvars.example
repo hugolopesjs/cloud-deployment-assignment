@@ -1,0 +1,3 @@
+subscription_id = "<your-subscription-id>"
+location        = "westeurope"
+api_image       = "<dockerhubUser>/notes-api:1.0"
