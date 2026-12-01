@@ -1,2 +1,2 @@
 // Edit apiUrl before uploading to Blob Storage (no trailing slash).
-window.CONFIG = { apiUrl: "http://localhost:8081" };
+window.CONFIG = { apiUrl: "https://notes-api-6leo.onrender.com" };
