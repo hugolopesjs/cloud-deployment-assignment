@@ -1,0 +1,47 @@
+# Render Blueprint: database + API (Docker) + static frontend, all on free plans
+databases:
+  - name: notes-db
+    plan: free
+    databaseName: notes
+    user: notesadmin
+
+services:
+  - type: web
+    name: notes-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /actuator/health/liveness
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: notes-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: notes-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: notes-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: notes-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: notes-db
+          property: password
+      - key: DB_SSLMODE
+        value: require
+      - key: CORS_ORIGIN
+        sync: false   # you type it in the dashboard (the static site URL)
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1
+
+  - type: web
+    name: notes-web
+    runtime: static
+    staticPublishPath: ./web
